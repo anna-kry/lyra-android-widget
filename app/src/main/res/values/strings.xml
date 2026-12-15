@@ -4,6 +4,29 @@
     <string name="main_screen_duration">%1$d мин</string>
     <string name="main_screen_create_activity">Создать активность</string>
     <string name="main_screen_edit_activity">Редактировать</string>
+    <string name="main_screen_catalog">Каталог</string>
+    <string name="catalog_title">Каталог активностей</string>
+    <string name="catalog_tags_button">Теги</string>
+
+    <string name="activity_form_tags_label">Теги</string>
+    <string name="activity_form_tags_empty">Тегов пока нет. Их можно создать ниже.</string>
+    <string name="activity_form_tags_create">Создать тег</string>
+
+    <string name="tags_title">Теги</string>
+    <string name="tags_name_label">Название тега</string>
+    <string name="tags_create">Создать тег</string>
+    <string name="tags_rename">Переименовать</string>
+    <string name="tags_delete">Удалить</string>
+    <string name="tags_error_empty">Введите название тега</string>
+    <string name="tags_error_exists">Такой тег уже есть</string>
+    <string name="tags_create_dialog_title">Новый тег</string>
+    <string name="tags_create_dialog_confirm">Создать</string>
+    <string name="tags_rename_dialog_title">Переименовать тег</string>
+    <string name="tags_rename_dialog_confirm">Сохранить</string>
+    <string name="tags_delete_dialog_title">Удалить тег?</string>
+    <string name="tags_delete_dialog_text">Тег «%1$s» будет удалён. Активности останутся на месте.</string>
+    <string name="tags_delete_dialog_confirm">Удалить</string>
+    <string name="tags_dialog_cancel">Отмена</string>
 
     <string name="activity_form_title_create">Новая активность</string>
     <string name="activity_form_title_edit">Редактирование активности</string>

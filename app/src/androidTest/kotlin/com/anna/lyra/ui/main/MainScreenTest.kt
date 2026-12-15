@@ -44,7 +44,7 @@ class MainScreenTest {
 
     composeTestRule.setContent {
       LyraTheme {
-        MainScreen(onCreateActivity = {}, onEditActivity = {}, dao = dao)
+        MainScreen(onCreateActivity = {}, onEditActivity = {}, onOpenCatalog = {}, dao = dao)
       }
     }
   }

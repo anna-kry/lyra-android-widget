@@ -13,9 +13,14 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.anna.lyra.data.db.ActivityDao
 import com.anna.lyra.data.db.ActivityEntity
+import com.anna.lyra.data.db.ActivityTagCrossRef
 import com.anna.lyra.data.db.LyraDatabase
+import com.anna.lyra.data.db.TagDao
+import com.anna.lyra.data.db.TagEntity
 import com.anna.lyra.model.ActivityCategory
 import com.anna.lyra.model.ActivitySource
+import com.anna.lyra.ui.tags.TAG_CONFIRM_TAG
+import com.anna.lyra.ui.tags.TAG_NAME_FIELD_TAG
 import com.anna.lyra.ui.theme.LyraTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -33,6 +38,7 @@ class ActivityFormScreenTest {
 
   private lateinit var database: LyraDatabase
   private lateinit var dao: ActivityDao
+  private lateinit var tagDao: TagDao
 
   @Before
   fun setUp() {
@@ -44,6 +50,7 @@ class ActivityFormScreenTest {
         .addCallback(LyraDatabase.seedCallback())
         .build()
     dao = database.activityDao()
+    tagDao = database.tagDao()
   }
 
   @After
@@ -200,7 +207,7 @@ class ActivityFormScreenTest {
   private fun showForm(activityId: Int?, onFinished: () -> Unit = {}) {
     composeTestRule.setContent {
       LyraTheme {
-        ActivityFormScreen(activityId = activityId, onFinished = onFinished, dao = dao)
+        ActivityFormScreen(activityId = activityId, onFinished = onFinished, dao = dao, tagDao = tagDao)
       }
     }
   }
@@ -217,5 +224,85 @@ class ActivityFormScreenTest {
       )
     runBlocking { dao.insert(activity) }
     return activity
+  }
+
+  @Test
+  fun tags_areSelectedAndSaved() {
+    val home = runBlocking { tagDao.insert(TagEntity(name = "Дома")) }.toInt()
+    val body = runBlocking { tagDao.insert(TagEntity(name = "Тело")) }.toInt()
+    showForm(activityId = null)
+
+    composeTestRule.onNodeWithTag(TITLE_FIELD_TAG).performTextReplacement("С активностью")
+    composeTestRule.onNodeWithTag(DURATION_FIELD_TAG).performTextReplacement("5")
+    composeTestRule.onNodeWithText("Дома").performClick()
+    composeTestRule.onNodeWithText("Тело").performClick()
+    composeTestRule.onNodeWithText("Сохранить").performClick()
+
+    composeTestRule.waitUntil(timeoutMillis = 10_000) {
+      runBlocking { tagDao.getTagIdsForActivity(11) }.size == 2
+    }
+
+    assertEquals(listOf(home, body).sorted(), runBlocking { tagDao.getTagIdsForActivity(11) }.sorted())
+  }
+
+  @Test
+  fun tags_arePreselectedWhenEditing() {
+    val tagId = runBlocking { tagDao.insert(TagEntity(name = "Дома")) }.toInt()
+    runBlocking { tagDao.addTagToActivity(ActivityTagCrossRef(activityId = 1, tagId = tagId)) }
+    showForm(activityId = 1)
+
+    composeTestRule.waitUntil(timeoutMillis = 10_000) {
+      composeTestRule.onAllNodesWithText("Дома").fetchSemanticsNodes().isNotEmpty()
+    }
+
+    // Тег виден в форме и уже выбран: снимаем его и сохраняем.
+    composeTestRule.onNodeWithText("Дома").performClick()
+    composeTestRule.onNodeWithText("Сохранить").performClick()
+
+    composeTestRule.waitUntil(timeoutMillis = 10_000) {
+      runBlocking { tagDao.getTagIdsForActivity(1) }.isEmpty()
+    }
+
+    assertTrue(runBlocking { tagDao.getTagIdsForActivity(1) }.isEmpty())
+  }
+
+  @Test
+  fun cancel_doesNotSaveTagChanges() {
+    val tagId = runBlocking { tagDao.insert(TagEntity(name = "Дома")) }.toInt()
+    runBlocking { tagDao.addTagToActivity(ActivityTagCrossRef(activityId = 1, tagId = tagId)) }
+    showForm(activityId = 1)
+
+    composeTestRule.waitUntil(timeoutMillis = 10_000) {
+      composeTestRule.onAllNodesWithText("Дома").fetchSemanticsNodes().isNotEmpty()
+    }
+
+    composeTestRule.onNodeWithText("Дома").performClick()
+    composeTestRule.onNodeWithText("Отмена").performClick()
+
+    assertEquals(listOf(tagId), runBlocking { tagDao.getTagIdsForActivity(1) })
+  }
+
+  @Test
+  fun tag_canBeCreatedFromForm() {
+    showForm(activityId = null)
+
+    composeTestRule.onNodeWithTag(TITLE_FIELD_TAG).performTextReplacement("С новым тегом")
+    composeTestRule.onNodeWithTag(DURATION_FIELD_TAG).performTextReplacement("5")
+    composeTestRule.onNodeWithText("Создать тег").performClick()
+    composeTestRule.onNodeWithTag(TAG_NAME_FIELD_TAG)
+      .performTextReplacement("Новый тег")
+    composeTestRule.onNodeWithTag(TAG_CONFIRM_TAG).performClick()
+
+    composeTestRule.waitUntil(timeoutMillis = 10_000) {
+      runBlocking { tagDao.getAll().size == 1 }
+    }
+
+    composeTestRule.onNodeWithText("Сохранить").performClick()
+    composeTestRule.waitUntil(timeoutMillis = 10_000) {
+      runBlocking { tagDao.getTagIdsForActivity(11) }.size == 1
+    }
+
+    assertEquals("Новый тег", runBlocking { tagDao.getAll().first() }.name)
+    assertEquals(1, runBlocking { tagDao.getTagIdsForActivity(11) }.size)
   }
 }

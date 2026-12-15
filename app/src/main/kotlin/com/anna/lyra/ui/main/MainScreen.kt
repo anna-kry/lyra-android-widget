@@ -49,12 +49,14 @@ const val ACTIVITY_TITLE_TAG = "activity_title"
  *
  * @param onCreateActivity переход к форме создания активности
  * @param onEditActivity переход к форме редактирования активности по id
+ * @param onOpenCatalog переход к каталогу активностей
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
   onCreateActivity: () -> Unit,
   onEditActivity: (Int) -> Unit,
+  onOpenCatalog: () -> Unit,
   modifier: Modifier = Modifier,
   dao: ActivityDao? = null,
 ) {
@@ -80,7 +82,14 @@ fun MainScreen(
   Scaffold(
     modifier = modifier.fillMaxSize(),
     topBar = {
-      CenterAlignedTopAppBar(title = { Text(stringResource(R.string.app_name)) })
+      CenterAlignedTopAppBar(
+        title = { Text(stringResource(R.string.app_name)) },
+        actions = {
+          TextButton(onClick = onOpenCatalog) {
+            Text(text = stringResource(R.string.main_screen_catalog))
+          }
+        },
+      )
     }
   ) { innerPadding ->
     Column(
@@ -129,5 +138,5 @@ fun MainScreen(
 @Preview(showBackground = true)
 @Composable
 private fun MainScreenPreview() {
-  LyraTheme { MainScreen(onCreateActivity = {}, onEditActivity = {}) }
+  LyraTheme { MainScreen(onCreateActivity = {}, onEditActivity = {}, onOpenCatalog = {}) }
 }

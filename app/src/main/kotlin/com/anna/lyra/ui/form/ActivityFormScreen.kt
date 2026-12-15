@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,9 +38,14 @@ import androidx.compose.ui.unit.dp
 import com.anna.lyra.R
 import com.anna.lyra.data.db.ActivityDao
 import com.anna.lyra.data.db.ActivityEntity
+import com.anna.lyra.data.db.ActivityTagCrossRef
 import com.anna.lyra.data.db.DatabaseProvider
+import com.anna.lyra.data.db.TagDao
+import com.anna.lyra.data.db.TagEntity
+import com.anna.lyra.data.db.findTagByName
 import com.anna.lyra.model.ActivityCategory
 import com.anna.lyra.model.ActivitySource
+import com.anna.lyra.ui.tags.TagNameDialog
 import com.anna.lyra.ui.theme.LyraTheme
 import kotlinx.coroutines.launch
 
@@ -60,10 +66,13 @@ fun ActivityFormScreen(
   onFinished: () -> Unit,
   modifier: Modifier = Modifier,
   dao: ActivityDao? = null,
+  tagDao: TagDao? = null,
 ) {
   val context = LocalContext.current
   val defaultDao = remember(context) { DatabaseProvider.get(context).activityDao() }
   val activityDao = dao ?: defaultDao
+  val defaultTagDao = remember(context) { DatabaseProvider.get(context).tagDao() }
+  val activityTagDao = tagDao ?: defaultTagDao
   val scope = rememberCoroutineScope()
 
   var title by rememberSaveable { mutableStateOf("") }
@@ -72,9 +81,13 @@ fun ActivityFormScreen(
   var category by rememberSaveable { mutableStateOf(ActivityCategory.REST) }
   var titleError by rememberSaveable { mutableStateOf<String?>(null) }
   var durationError by rememberSaveable { mutableStateOf<String?>(null) }
+  var selectedTagIds by rememberSaveable { mutableStateOf<List<Int>>(emptyList()) }
   var existing by remember { mutableStateOf<ActivityEntity?>(null) }
   var showDeleteDialog by remember { mutableStateOf(false) }
+  var showCreateTagDialog by remember { mutableStateOf(false) }
   var isSaving by remember { mutableStateOf(false) }
+
+  val availableTags by activityTagDao.observeAll().collectAsState(initial = emptyList())
 
   // Редактирование: подставляем текущие значения активности.
   LaunchedEffect(activityId) {
@@ -85,6 +98,7 @@ fun ActivityFormScreen(
     description = activity.description
     duration = activity.duration.toString()
     category = activity.category
+    selectedTagIds = activityTagDao.getTagIdsForActivity(activity.id)
   }
 
   // Системная кнопка «Назад» отменяет форму так же, как кнопка «Отмена».
@@ -94,6 +108,8 @@ fun ActivityFormScreen(
   val titleErrorText = stringResource(R.string.activity_form_title_error)
   val durationNumberErrorText = stringResource(R.string.activity_form_duration_error_number)
   val durationPositiveErrorText = stringResource(R.string.activity_form_duration_error_positive)
+  val emptyTagError = stringResource(R.string.tags_error_empty)
+  val existsTagError = stringResource(R.string.tags_error_exists)
 
   fun save() {
     val cleanTitle = title.trim()
@@ -111,6 +127,7 @@ fun ActivityFormScreen(
     scope.launch {
       isSaving = true
       val edited = existing
+      val activityId: Int
       if (edited != null) {
         // Редактирование: id и source остаются прежними.
         activityDao.update(
@@ -121,11 +138,13 @@ fun ActivityFormScreen(
             category = category,
           )
         )
+        activityId = edited.id
       } else {
         // Создание: новая пользовательская активность со свободным id.
+        activityId = (activityDao.maxId() ?: 0) + 1
         activityDao.insert(
           ActivityEntity(
-            id = (activityDao.maxId() ?: 0) + 1,
+            id = activityId,
             title = cleanTitle,
             description = description.trim(),
             duration = minutes,
@@ -133,6 +152,15 @@ fun ActivityFormScreen(
             source = ActivitySource.USER,
           )
         )
+      }
+      // Теги: назначаем выбранные и снимаем те, что были сняты в форме.
+      val assigned = activityTagDao.getTagIdsForActivity(activityId).toSet()
+      val selected = selectedTagIds.toSet()
+      (selected - assigned).forEach { tagId ->
+        activityTagDao.addTagToActivity(ActivityTagCrossRef(activityId = activityId, tagId = tagId))
+      }
+      (assigned - selected).forEach { tagId ->
+        activityTagDao.removeTagFromActivity(activityId = activityId, tagId = tagId)
       }
       isSaving = false
       onFinished()
@@ -206,6 +234,26 @@ fun ActivityFormScreen(
       )
       CategoryPicker(category = category, onCategorySelected = { category = it })
 
+      Text(
+        text = stringResource(R.string.activity_form_tags_label),
+        style = MaterialTheme.typography.labelLarge,
+      )
+      TagPicker(
+        tags = availableTags,
+        selectedIds = selectedTagIds,
+        onToggle = { tagId ->
+          selectedTagIds =
+            if (selectedTagIds.contains(tagId)) {
+              selectedTagIds - tagId
+            } else {
+              selectedTagIds + tagId
+            }
+        },
+      )
+      TextButton(onClick = { showCreateTagDialog = true }) {
+        Text(text = stringResource(R.string.activity_form_tags_create))
+      }
+
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -224,6 +272,27 @@ fun ActivityFormScreen(
         }
       }
     }
+  }
+
+  if (showCreateTagDialog) {
+    TagNameDialog(
+      dialogTitle = stringResource(R.string.tags_create_dialog_title),
+      initialName = "",
+      confirmLabel = stringResource(R.string.tags_create_dialog_confirm),
+      save = { rawName ->
+        val name = rawName.trim()
+        if (name.isEmpty()) {
+          emptyTagError
+        } else if (activityTagDao.findTagByName(name) != null) {
+          existsTagError
+        } else {
+          val newTagId = activityTagDao.insert(TagEntity(name = name))
+          if (newTagId > 0) selectedTagIds = selectedTagIds + newTagId.toInt()
+          null
+        }
+      },
+      onDismiss = { showCreateTagDialog = false },
+    )
   }
 
   if (showDeleteDialog) {
@@ -267,6 +336,28 @@ private fun CategoryPicker(category: ActivityCategory, onCategorySelected: (Acti
         selected = option == category,
         onClick = { onCategorySelected(option) },
         label = { Text(option.label) },
+      )
+    }
+  }
+}
+
+/** Выбор тегов активности: можно назначить несколько или снять уже выбранные. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TagPicker(tags: List<TagEntity>, selectedIds: List<Int>, onToggle: (Int) -> Unit) {
+  if (tags.isEmpty()) {
+    Text(
+      text = stringResource(R.string.activity_form_tags_empty),
+      style = MaterialTheme.typography.bodyMedium,
+    )
+    return
+  }
+  FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    tags.forEach { tag ->
+      FilterChip(
+        selected = selectedIds.contains(tag.id),
+        onClick = { onToggle(tag.id) },
+        label = { Text(tag.name) },
       )
     }
   }

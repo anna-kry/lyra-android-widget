@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -15,6 +16,11 @@ interface ActivityDao {
   /** Все активности с наблюдением за изменениями: подходит для экранов. */
   @Query("SELECT * FROM activities ORDER BY id")
   fun observeAll(): Flow<List<ActivityEntity>>
+
+  /** Все активности вместе с назначенными тегами. */
+  @Transaction
+  @Query("SELECT * FROM activities ORDER BY id")
+  fun observeAllWithTags(): Flow<List<ActivityWithTags>>
 
   @Query("SELECT * FROM activities ORDER BY id")
   suspend fun getAll(): List<ActivityEntity>
