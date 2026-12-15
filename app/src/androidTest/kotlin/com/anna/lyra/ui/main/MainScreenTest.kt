@@ -1,8 +1,10 @@
 package com.anna.lyra.ui.main
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import com.anna.lyra.ui.theme.LyraTheme
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -14,13 +16,11 @@ class MainScreenTest {
 
   @Before
   fun setup() {
-    composeTestRule.setContent { MainScreen(FAKE_DATA) }
+    composeTestRule.setContent { LyraTheme { MainScreen() } }
   }
 
   @Test
-  fun firstItem_exists() {
-    FAKE_DATA.forEach { composeTestRule.onNodeWithText("Hello $it!").assertExists() }
+  fun appName_isDisplayed() {
+    composeTestRule.onNodeWithText("Lyra").assertIsDisplayed()
   }
 }
-
-private val FAKE_DATA = listOf("Sample1", "Sample2", "Sample3")
