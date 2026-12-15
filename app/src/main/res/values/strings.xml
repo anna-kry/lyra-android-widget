@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">Lyra</string>
-    <string name="main_screen_placeholder">Приложение в разработке</string>
+    <string name="main_screen_next_suggestion">Предложить другую</string>
+    <string name="main_screen_duration">%1$d мин</string>
 </resources>
