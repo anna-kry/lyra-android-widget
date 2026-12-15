@@ -8,6 +8,7 @@ package com.anna.lyra.model
  * @param description короткая инструкция, что сделать
  * @param duration примерная продолжительность в минутах
  * @param category категория активности
+ * @param source откуда взялась активность: встроенная или пользовательская
  */
 data class RestActivity(
   val id: Int,
@@ -15,6 +16,7 @@ data class RestActivity(
   val description: String,
   val duration: Int,
   val category: ActivityCategory,
+  val source: ActivitySource = ActivitySource.BUILT_IN,
 )
 
 /**

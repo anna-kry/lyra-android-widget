@@ -2,4 +2,23 @@
     <string name="app_name">Lyra</string>
     <string name="main_screen_next_suggestion">Предложить другую</string>
     <string name="main_screen_duration">%1$d мин</string>
+    <string name="main_screen_create_activity">Создать активность</string>
+    <string name="main_screen_edit_activity">Редактировать</string>
+
+    <string name="activity_form_title_create">Новая активность</string>
+    <string name="activity_form_title_edit">Редактирование активности</string>
+    <string name="activity_form_title_label">Название</string>
+    <string name="activity_form_description_label">Описание</string>
+    <string name="activity_form_duration_label">Продолжительность, мин</string>
+    <string name="activity_form_category_label">Категория</string>
+    <string name="activity_form_title_error">Введите название активности</string>
+    <string name="activity_form_duration_error_number">Введите целое число минут</string>
+    <string name="activity_form_duration_error_positive">Продолжительность должна быть больше нуля</string>
+    <string name="activity_form_save">Сохранить</string>
+    <string name="activity_form_cancel">Отмена</string>
+    <string name="activity_form_delete">Удалить активность</string>
+    <string name="activity_form_delete_dialog_title">Удалить активность?</string>
+    <string name="activity_form_delete_dialog_text">Активность «%1$s» будет удалена из каталога.</string>
+    <string name="activity_form_delete_confirm">Удалить</string>
+    <string name="activity_form_delete_dismiss">Отмена</string>
 </resources>
