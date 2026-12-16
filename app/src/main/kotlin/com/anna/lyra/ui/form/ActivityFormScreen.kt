@@ -32,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -40,6 +42,7 @@ import com.anna.lyra.data.db.ActivityDao
 import com.anna.lyra.data.db.ActivityEntity
 import com.anna.lyra.data.db.ActivityTagCrossRef
 import com.anna.lyra.data.db.DatabaseProvider
+import com.anna.lyra.data.db.ScheduleRuleDao
 import com.anna.lyra.data.db.TagDao
 import com.anna.lyra.data.db.TagEntity
 import com.anna.lyra.data.db.findTagByName
@@ -67,12 +70,15 @@ fun ActivityFormScreen(
   modifier: Modifier = Modifier,
   dao: ActivityDao? = null,
   tagDao: TagDao? = null,
+  ruleDao: ScheduleRuleDao? = null,
 ) {
   val context = LocalContext.current
   val defaultDao = remember(context) { DatabaseProvider.get(context).activityDao() }
   val activityDao = dao ?: defaultDao
   val defaultTagDao = remember(context) { DatabaseProvider.get(context).tagDao() }
   val activityTagDao = tagDao ?: defaultTagDao
+  val defaultRuleDao = remember(context) { DatabaseProvider.get(context).scheduleRuleDao() }
+  val activityRuleDao = ruleDao ?: defaultRuleDao
   val scope = rememberCoroutineScope()
 
   var title by rememberSaveable { mutableStateOf("") }
@@ -88,6 +94,9 @@ fun ActivityFormScreen(
   var isSaving by remember { mutableStateOf(false) }
 
   val availableTags by activityTagDao.observeAll().collectAsState(initial = emptyList())
+  // Теги, для которых в базе есть правила расписания: их отмечаем в списке.
+  val rules by activityRuleDao.observeAll().collectAsState(initial = emptyList())
+  val tagsWithRules = remember(rules) { rules.map { it.tagId }.toSet() }
 
   // Редактирование: подставляем текущие значения активности.
   LaunchedEffect(activityId) {
@@ -241,6 +250,7 @@ fun ActivityFormScreen(
       TagPicker(
         tags = availableTags,
         selectedIds = selectedTagIds,
+        tagsWithRules = tagsWithRules,
         onToggle = { tagId ->
           selectedTagIds =
             if (selectedTagIds.contains(tagId)) {
@@ -249,6 +259,10 @@ fun ActivityFormScreen(
               selectedTagIds + tagId
             }
         },
+      )
+      Text(
+        text = stringResource(R.string.activity_form_tags_hint),
+        style = MaterialTheme.typography.bodySmall,
       )
       TextButton(onClick = { showCreateTagDialog = true }) {
         Text(text = stringResource(R.string.activity_form_tags_create))
@@ -344,7 +358,12 @@ private fun CategoryPicker(category: ActivityCategory, onCategorySelected: (Acti
 /** Выбор тегов активности: можно назначить несколько или снять уже выбранные. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TagPicker(tags: List<TagEntity>, selectedIds: List<Int>, onToggle: (Int) -> Unit) {
+private fun TagPicker(
+  tags: List<TagEntity>,
+  selectedIds: List<Int>,
+  tagsWithRules: Set<Int>,
+  onToggle: (Int) -> Unit,
+) {
   if (tags.isEmpty()) {
     Text(
       text = stringResource(R.string.activity_form_tags_empty),
@@ -354,10 +373,28 @@ private fun TagPicker(tags: List<TagEntity>, selectedIds: List<Int>, onToggle: (
   }
   FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     tags.forEach { tag ->
+      val hasRules = tagsWithRules.contains(tag.id)
       FilterChip(
         selected = selectedIds.contains(tag.id),
         onClick = { onToggle(tag.id) },
-        label = { Text(tag.name) },
+        label = {
+          Text(
+            text =
+              if (hasRules) {
+                stringResource(R.string.activity_form_tags_tag_with_rule, tag.name)
+              } else {
+                tag.name
+              }
+          )
+        },
+        modifier =
+          if (hasRules) {
+            Modifier.semantics {
+              contentDescription = "тег участвует в расписании"
+            }
+          } else {
+            Modifier
+          },
       )
     }
   }

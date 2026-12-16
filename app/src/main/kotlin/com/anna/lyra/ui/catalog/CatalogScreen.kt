@@ -99,10 +99,11 @@ fun CatalogScreen(
           )
         }
         items(items, key = { it.activity.id }) { item ->
+          val activity = item.toDomain()
           CatalogItem(
-            activity = item.activity.toDomain(),
-            tags = item.tags.map { it.name },
-            onClick = { onEditActivity(item.activity.id) },
+            activity = activity,
+            tags = activity.tags.map { it.name },
+            onClick = { onEditActivity(activity.id) },
           )
         }
       }

@@ -234,8 +234,8 @@ class ActivityFormScreenTest {
 
     composeTestRule.onNodeWithTag(TITLE_FIELD_TAG).performTextReplacement("С активностью")
     composeTestRule.onNodeWithTag(DURATION_FIELD_TAG).performTextReplacement("5")
-    composeTestRule.onNodeWithText("Дома").performClick()
-    composeTestRule.onNodeWithText("Тело").performClick()
+    composeTestRule.onNodeWithText("Дома", substring = true).performClick()
+    composeTestRule.onNodeWithText("Тело", substring = true).performClick()
     composeTestRule.onNodeWithText("Сохранить").performClick()
 
     composeTestRule.waitUntil(timeoutMillis = 10_000) {
@@ -252,11 +252,11 @@ class ActivityFormScreenTest {
     showForm(activityId = 1)
 
     composeTestRule.waitUntil(timeoutMillis = 10_000) {
-      composeTestRule.onAllNodesWithText("Дома").fetchSemanticsNodes().isNotEmpty()
+      composeTestRule.onAllNodesWithText("Дома", substring = true).fetchSemanticsNodes().isNotEmpty()
     }
 
     // Тег виден в форме и уже выбран: снимаем его и сохраняем.
-    composeTestRule.onNodeWithText("Дома").performClick()
+    composeTestRule.onNodeWithText("Дома", substring = true).performClick()
     composeTestRule.onNodeWithText("Сохранить").performClick()
 
     composeTestRule.waitUntil(timeoutMillis = 10_000) {
@@ -273,10 +273,10 @@ class ActivityFormScreenTest {
     showForm(activityId = 1)
 
     composeTestRule.waitUntil(timeoutMillis = 10_000) {
-      composeTestRule.onAllNodesWithText("Дома").fetchSemanticsNodes().isNotEmpty()
+      composeTestRule.onAllNodesWithText("Дома", substring = true).fetchSemanticsNodes().isNotEmpty()
     }
 
-    composeTestRule.onNodeWithText("Дома").performClick()
+    composeTestRule.onNodeWithText("Дома", substring = true).performClick()
     composeTestRule.onNodeWithText("Отмена").performClick()
 
     assertEquals(listOf(tagId), runBlocking { tagDao.getTagIdsForActivity(1) })
@@ -294,7 +294,7 @@ class ActivityFormScreenTest {
     composeTestRule.onNodeWithTag(TAG_CONFIRM_TAG).performClick()
 
     composeTestRule.waitUntil(timeoutMillis = 10_000) {
-      runBlocking { tagDao.getAll().size == 1 }
+      runBlocking { tagDao.getAll().count { it.name == "Новый тег" } == 1 }
     }
 
     composeTestRule.onNodeWithText("Сохранить").performClick()
@@ -302,7 +302,7 @@ class ActivityFormScreenTest {
       runBlocking { tagDao.getTagIdsForActivity(11) }.size == 1
     }
 
-    assertEquals("Новый тег", runBlocking { tagDao.getAll().first() }.name)
+    assertEquals("Новый тег", runBlocking { tagDao.getAll().first { it.name == "Новый тег" } }.name)
     assertEquals(1, runBlocking { tagDao.getTagIdsForActivity(11) }.size)
   }
 }

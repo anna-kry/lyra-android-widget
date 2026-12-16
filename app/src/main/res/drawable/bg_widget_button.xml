@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Чёрный круг: подложка круглой кнопки виджета. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <path
+        android:pathData="M 48,0 A 48,48 0 1,0 48,96 A 48,48 0 1,0 48,0 Z"
+        android:fillColor="#FF000000" />
+</vector>

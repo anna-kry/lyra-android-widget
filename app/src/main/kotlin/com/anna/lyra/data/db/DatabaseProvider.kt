@@ -20,7 +20,12 @@ object DatabaseProvider {
 
   private fun build(context: Context): LyraDatabase =
     Room.databaseBuilder(context.applicationContext, LyraDatabase::class.java, LyraDatabase.NAME)
-      .addMigrations(LyraDatabase.MIGRATION_1_2)
+      .addMigrations(
+        LyraDatabase.MIGRATION_1_2,
+        LyraDatabase.MIGRATION_2_3,
+        LyraDatabase.MIGRATION_3_4,
+        LyraDatabase.MIGRATION_4_5,
+      )
       .addCallback(LyraDatabase.seedCallback())
       .build()
 }

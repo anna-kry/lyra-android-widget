@@ -47,7 +47,7 @@ class TagDaoTest {
 
     assertTrue(id > 0)
     assertEquals("Дома", tagDao.getById(id.toInt())?.name)
-    assertEquals(1, tagDao.getAll().size)
+    assertEquals(1, tagDao.getAll().count { it.name == "Дома" })
   }
 
   @Test
@@ -57,7 +57,7 @@ class TagDaoTest {
     val duplicate = tagDao.insert(TagEntity(name = "Дома"))
 
     assertEquals(-1L, duplicate)
-    assertEquals(1, tagDao.getAll().size)
+    assertEquals(1, tagDao.getAll().count { it.name == "Дома" })
   }
 
   @Test

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -99,12 +100,18 @@ class CatalogScreenTest {
   fun catalog_groupsActivitiesByCategoryInEnumOrder() {
     waitForItems()
 
-    val headers = categoryHeaders()
+    val expected = listOf("Движение", "Отдых", "Сенсорное", "Забота о себе", "Переключение")
 
-    assertEquals(
-      listOf("Движение", "Отдых", "Сенсорное", "Забота о себе", "Переключение"),
-      headers,
-    )
+    // Прокручиваем список и собираем заголовки в порядке появления:
+    // на экране помещается не вся категория сразу.
+    val seen = mutableListOf<String>()
+    for (index in 0 until 16) {
+      composeTestRule.onNode(hasScrollAction()).performScrollToIndex(index)
+      composeTestRule.waitForIdle()
+      categoryHeaders().forEach { header -> if (header !in seen) seen += header }
+    }
+
+    assertEquals(expected, seen)
   }
 
   @Test

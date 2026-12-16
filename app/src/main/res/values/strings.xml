@@ -1,16 +1,22 @@
 <resources>
     <string name="app_name">Lyra</string>
+    <string name="widget_description">Активность Lyra на домашнем экране</string>
     <string name="main_screen_next_suggestion">Предложить другую</string>
     <string name="main_screen_duration">%1$d мин</string>
     <string name="main_screen_create_activity">Создать активность</string>
     <string name="main_screen_edit_activity">Редактировать</string>
     <string name="main_screen_catalog">Каталог</string>
+    <string name="main_screen_schedule">Расписание</string>
+    <string name="main_screen_no_available_activities">Сейчас нет подходящих активностей</string>
+    <string name="main_screen_only_scheduled">Только по расписанию</string>
     <string name="catalog_title">Каталог активностей</string>
     <string name="catalog_tags_button">Теги</string>
 
     <string name="activity_form_tags_label">Теги</string>
     <string name="activity_form_tags_empty">Тегов пока нет. Их можно создать ниже.</string>
     <string name="activity_form_tags_create">Создать тег</string>
+    <string name="activity_form_tags_hint">В режиме «Только по расписанию» показываются только активности, для которых сейчас действует правило по одному из тегов.</string>
+    <string name="activity_form_tags_tag_with_rule">%1$s · правило</string>
 
     <string name="tags_title">Теги</string>
     <string name="tags_name_label">Название тега</string>
@@ -27,6 +33,33 @@
     <string name="tags_delete_dialog_text">Тег «%1$s» будет удалён. Активности останутся на месте.</string>
     <string name="tags_delete_dialog_confirm">Удалить</string>
     <string name="tags_dialog_cancel">Отмена</string>
+
+    <string name="schedule_title">Расписание</string>
+    <string name="schedule_add_rule">+</string>
+    <string name="schedule_empty">Правил пока нет. Добавьте первое — так активности с тегом «По расписанию» станут появляться в нужное время.</string>
+    <string name="schedule_rule_interval">%1$s – %2$s</string>
+    <string name="schedule_rule_title_create">Новое правило</string>
+    <string name="schedule_rule_title_edit">Правило расписания</string>
+    <string name="schedule_rule_tag_label">Тег</string>
+    <string name="schedule_rule_no_tags">Сначала создайте обычный тег — правило можно привязать только к нему.</string>
+    <string name="schedule_rule_tag_hint">Правило влияет на показ активностей с этим тегом в режиме «Только по расписанию».</string>
+    <string name="schedule_rule_affected_title">Активности с этим тегом</string>
+    <string name="schedule_rule_affected_empty">Пока нет активностей с этим тегом.</string>
+    <string name="schedule_rule_days_label">Дни недели</string>
+    <string name="schedule_rule_start_label">Начало, ЧЧ:ММ</string>
+    <string name="schedule_rule_end_label">Конец, ЧЧ:ММ</string>
+    <string name="schedule_rule_time_minus">Минус 10 минут</string>
+    <string name="schedule_rule_time_plus">Плюс 10 минут</string>
+    <string name="schedule_rule_error_tag">Выберите тег</string>
+    <string name="schedule_rule_error_days">Выберите хотя бы один день недели</string>
+    <string name="schedule_rule_error_time_format">Введите время в формате ЧЧ:ММ</string>
+    <string name="schedule_rule_error_time_order">Время окончания должно быть позже начала</string>
+    <string name="schedule_rule_save">Сохранить</string>
+    <string name="schedule_rule_cancel">Отмена</string>
+    <string name="schedule_rule_delete">Удалить правило</string>
+    <string name="schedule_rule_delete_dialog_title">Удалить правило?</string>
+    <string name="schedule_rule_delete_dialog_text">Правило будет удалено. Тег и активности останутся на месте.</string>
+    <string name="schedule_rule_delete_confirm">Удалить</string>
 
     <string name="activity_form_title_create">Новая активность</string>
     <string name="activity_form_title_edit">Редактирование активности</string>

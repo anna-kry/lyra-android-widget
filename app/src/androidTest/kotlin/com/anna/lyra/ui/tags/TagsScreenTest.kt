@@ -3,6 +3,7 @@ package com.anna.lyra.ui.tags
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -55,10 +56,10 @@ class TagsScreenTest {
     composeTestRule.onNodeWithTag(TAG_CONFIRM_TAG).performClick()
 
     composeTestRule.waitUntil(timeoutMillis = 10_000) {
-      runBlocking { tagDao.getAll().size == 1 }
+      runBlocking { tagDao.getAll().count { it.name == "Дома" } == 1 }
     }
 
-    assertEquals("Дома", runBlocking { tagDao.getAll().first() }.name)
+    assertEquals("Дома", runBlocking { tagDao.getAll().first { it.name == "Дома" } }.name)
     composeTestRule.onNodeWithText("Дома").assertExists()
   }
 
@@ -69,10 +70,10 @@ class TagsScreenTest {
     composeTestRule.onNodeWithTag(TAG_CONFIRM_TAG).performClick()
 
     composeTestRule.waitUntil(timeoutMillis = 10_000) {
-      runBlocking { tagDao.getAll().size == 1 }
+      runBlocking { tagDao.getAll().count { it.name == "Дома" } == 1 }
     }
 
-    assertEquals("Дома", runBlocking { tagDao.getAll().first() }.name)
+    assertEquals("Дома", runBlocking { tagDao.getAll().first { it.name == "Дома" } }.name)
   }
 
   @Test
@@ -87,7 +88,7 @@ class TagsScreenTest {
     composeTestRule.onNodeWithTag(TAG_CONFIRM_TAG).performClick()
 
     composeTestRule.onNodeWithText("Такой тег уже есть").assertExists()
-    assertEquals(1, runBlocking { tagDao.getAll().size })
+    assertEquals(1, runBlocking { tagDao.getAll().count { it.name.equals("дома", ignoreCase = true) } })
   }
 
   @Test
@@ -97,7 +98,7 @@ class TagsScreenTest {
       composeTestRule.onAllNodesWithTag(TAG_ITEM_TAG).fetchSemanticsNodes().isNotEmpty()
     }
 
-    composeTestRule.onNodeWithText("Переименовать").performClick()
+    composeTestRule.onAllNodesWithText("Переименовать")[0].performClick()
     composeTestRule.onNodeWithTag(TAG_NAME_FIELD_TAG).performTextReplacement("Работа")
     composeTestRule.onNodeWithTag(TAG_CONFIRM_TAG).performClick()
 
@@ -115,12 +116,12 @@ class TagsScreenTest {
       composeTestRule.onAllNodesWithTag(TAG_ITEM_TAG).fetchSemanticsNodes().isNotEmpty()
     }
 
-    composeTestRule.onNodeWithText("Удалить").performClick()
+    composeTestRule.onAllNodesWithText("Удалить")[0].performClick()
     composeTestRule.onNodeWithText("Удалить тег?").assertExists()
     composeTestRule.onNodeWithTag(TAG_CONFIRM_TAG).performClick()
 
     composeTestRule.waitUntil(timeoutMillis = 10_000) { runBlocking { tagDao.getById(id) } == null }
 
-    assertTrue(runBlocking { tagDao.getAll() }.isEmpty())
+    assertTrue(runBlocking { tagDao.getAll().none { it.name == "Дома" } })
   }
 }

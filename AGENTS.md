@@ -33,3 +33,16 @@ Lyra is a small Android app with a home screen widget for suggesting short resto
 Create a minimal Android project that builds successfully and can be installed and launched on a physical device.
 
 Do not implement the widget, persistence, notifications, or activity library yet.
+
+## Verification proportionality
+
+- Do not run the full test suite after every small change.
+- Pick checks according to the size and risk of the change.
+- For small isolated changes, a successful debug build plus one targeted manual check (if needed) is enough.
+- Do not write tests just to cover simple static UI elements.
+- Use targeted tests for business logic, database changes, migrations and critical scenarios.
+- Run the full test suite only when the scale or risk of the change really requires it.
+- Do not run several redundant checks of the same result.
+- Do not run a release build unless it is necessary or explicitly requested.
+- Keep answers short: no long intermediate reports, answer the substance.
+- If a real device is connected, run tests and manual checks on it, not on an emulator.

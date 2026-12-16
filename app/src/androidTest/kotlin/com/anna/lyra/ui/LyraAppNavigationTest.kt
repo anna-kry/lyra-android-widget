@@ -15,6 +15,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.anna.lyra.data.db.ActivityDao
 import com.anna.lyra.data.db.ActivityEntity
 import com.anna.lyra.data.db.LyraDatabase
+import com.anna.lyra.data.db.ScheduleRuleDao
+import com.anna.lyra.data.db.SuggestionDao
+import com.anna.lyra.data.db.TagDao
 import com.anna.lyra.model.ActivityCategory
 import com.anna.lyra.model.ActivitySource
 import com.anna.lyra.ui.form.DURATION_FIELD_TAG
@@ -35,6 +38,9 @@ class LyraAppNavigationTest {
 
   private lateinit var database: LyraDatabase
   private lateinit var dao: ActivityDao
+  private lateinit var tagDao: TagDao
+  private lateinit var ruleDao: ScheduleRuleDao
+  private lateinit var suggestionDao: SuggestionDao
 
   @Before
   fun setUp() {
@@ -46,13 +52,35 @@ class LyraAppNavigationTest {
         .addCallback(LyraDatabase.seedCallback())
         .build()
     dao = database.activityDao()
+    tagDao = database.tagDao()
+    ruleDao = database.scheduleRuleDao()
+    suggestionDao = database.suggestionDao()
 
-    composeTestRule.setContent { LyraTheme { LyraApp(dao = dao) } }
+    composeTestRule.setContent { LyraTheme { LyraApp(dao = dao, tagDao = tagDao, ruleDao = ruleDao, suggestionDao = suggestionDao) } }
   }
 
   @After
   fun tearDown() {
     database.close()
+  }
+
+  @Test
+  fun mainScreen_opensSchedule() {
+    composeTestRule.onNodeWithText("Расписание").performClick()
+    composeTestRule.waitForIdle()
+
+    composeTestRule.onNodeWithText("Расписание").assertExists()
+  }
+
+  @Test
+  fun systemBack_fromSchedule_returnsToMainScreen() {
+    composeTestRule.onNodeWithText("Расписание").performClick()
+    composeTestRule.waitForIdle()
+
+    composeTestRule.activity.onBackPressedDispatcher.onBackPressed()
+    composeTestRule.waitForIdle()
+
+    composeTestRule.onNodeWithText("Предложить другую").assertExists()
   }
 
   @Test

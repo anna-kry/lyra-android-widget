@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" width="240" height="280" fill="none">
+  <!-- Внешний контур стрелки с петлёй -->
+  <path
+    d="M 80 86
+       C 52 104, 34 138, 34 172
+       C 34 218, 66 246, 102 246
+       C 138 246, 170 218, 170 172
+       C 170 138, 152 104, 124 86
+       C 142 78, 162 76, 182 78
+       L 182 102
+       C 182 108, 189 111, 194 107
+       L 228 76
+       C 232 72, 232 66, 228 62
+       L 194 31
+       C 189 27, 182 30, 182 36
+       L 182 54
+       C 144 50, 106 62, 80 86 Z"
+    stroke="currentColor"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Внутренний вырез (капля внутри петли) -->
+  <path
+    d="M 102 104
+       C 80 120, 62 146, 62 172
+       C 62 202, 80 218, 102 218
+       C 124 218, 142 202, 142 172
+       C 142 146, 124 120, 102 104 Z"
+    stroke="currentColor"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

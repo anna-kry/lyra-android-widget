@@ -22,6 +22,11 @@ interface ActivityDao {
   @Query("SELECT * FROM activities ORDER BY id")
   fun observeAllWithTags(): Flow<List<ActivityWithTags>>
 
+  /** Все активности вместе с тегами для разовых операций, например обновления виджета. */
+  @Transaction
+  @Query("SELECT * FROM activities ORDER BY id")
+  suspend fun getAllWithTags(): List<ActivityWithTags>
+
   @Query("SELECT * FROM activities ORDER BY id")
   suspend fun getAll(): List<ActivityEntity>
 
